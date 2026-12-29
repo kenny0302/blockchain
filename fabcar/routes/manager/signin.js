@@ -25,19 +25,19 @@ router.post('/', checkNotLogin, function (req, res, next) {
     }
   } catch (e) {
     req.flash('error', e.message)
-    return res.redirect('back')
+    return res.redirect(req.get('Referrer') || '/')
   }
 
   UserModel.getUserByName(name)
     .then(function (user) {
       if (!user) {
         req.flash('error', '此帳號不存在')
-        return res.redirect('back')
+        return res.redirect(req.get('Referrer') || '/')
       }
       // 检查密码是否匹配
       if (sha1(password) !== user.password) {
         req.flash('error', '帳號或密碼輸入錯誤')
-        return res.redirect('back')
+        return res.redirect(req.get('Referrer') || '/')
       }
       req.flash('success', '登入成功')
       // 用户信息写入 session

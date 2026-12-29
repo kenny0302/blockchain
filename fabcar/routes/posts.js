@@ -35,7 +35,7 @@ router.post('/create', checkLogin, function (req, res, next) {
     }
   } catch (e) {
     req.flash('error', e.message)
-    return res.redirect('back')
+    return res.redirect(req.get('Referrer') || '/')
   }
 
   let post = {
@@ -121,7 +121,7 @@ router.post('/:postId/edit', checkLogin, function (req, res, next) {
     }
   } catch (e) {
     req.flash('error', e.message)
-    return res.redirect('back')
+    return res.redirect(req.get('Referrer') || '/')
   }
 
   PostModel.getRawPostById(postId)

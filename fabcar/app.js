@@ -1,15 +1,20 @@
 const path = require('path')
 const express = require('express')
 const session = require('express-session')
-const MongoStore = require('connect-mongo')(session)
+const { MongoStore } = require('connect-mongo')
 const flash = require('connect-flash')
-const config = require('config-lite')(__dirname)
+const config = require('config-lite')
 const routes = require('./routes')
 const pkg = require('./package')
 const winston = require('winston')
 const expressWinston = require('express-winston')
 
 const app = express()
+
+// Node 15 起，沒有 catch 的 promise 失敗會讓整個程式結束；這裡維持舊版 Node 只記錄的行為
+process.on('unhandledRejection', function (reason) {
+  console.error(reason)
+})
 
 // 设置模板目录
 var views = [
@@ -34,8 +39,8 @@ app.use(session({
   cookie: {
     maxAge: config.session.maxAge// 过期时间，过期后 cookie 中的 session id 自动删除
   },
-  store: new MongoStore({// 将 session 存储到 mongodb
-    url: config.mongodb// mongodb 地址
+  store: MongoStore.create({// 将 session 存储到 mongodb
+    mongoUrl: config.mongodb// mongodb 地址
   })
 }))
 // flash 中间件，用来显示通知
@@ -67,14 +72,14 @@ app.use(function (req, res, next) {
 // 正常请求的日志
 app.use(expressWinston.logger({
   transports: [
-    new (winston.transports.Console)({
-      json: true,
-      colorize: true
+    new winston.transports.Console({
+      format: winston.format.combine(winston.format.colorize(), winston.format.json())
     }),
     new winston.transports.File({
       filename: 'logs/success.log'
     })
-  ]
+  ],
+  format: winston.format.json()
 }))
 // 路由
 routes(app)
@@ -82,13 +87,13 @@ routes(app)
 app.use(expressWinston.errorLogger({
   transports: [
     new winston.transports.Console({
-      json: true,
-      colorize: true
+      format: winston.format.combine(winston.format.colorize(), winston.format.json())
     }),
     new winston.transports.File({
       filename: 'logs/error.log'
     })
-  ]
+  ],
+  format: winston.format.json()
 }))
 
 app.use(function (err, req, res, next) {
