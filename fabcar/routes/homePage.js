@@ -10,10 +10,10 @@ router.get('/', function (req, res, next) {
   var store = req.session.store
 
   if (manager != null) {
-    res.redirect('/manager/manage')
+    return res.redirect('/manager/manage')
   }
   if (store != null) {
-    res.redirect('/store/store')
+    return res.redirect('/store/store')
   }
   PostModel.getPosts(author)
     .then(function (posts) {

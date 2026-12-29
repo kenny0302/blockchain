@@ -30,7 +30,7 @@ router.post('/', function (req, res, next) {
         return res.status(400).json({ status: "error", message: e.message });
       }
       else {
-        return res.redirect('back')
+        return res.redirect(req.get('Referrer') || '/')
       }
     }
     UserModel.getUserByName(name)
@@ -41,7 +41,7 @@ router.post('/', function (req, res, next) {
           }
           else {
             req.flash('error', '此帳號不存在')
-            return res.redirect('back')
+            return res.redirect(req.get('Referrer') || '/')
           }
         }
         // 检查密码是否匹配
@@ -51,7 +51,7 @@ router.post('/', function (req, res, next) {
           }
           else {
             req.flash('error', '帳號或密碼輸入錯誤')
-            return res.redirect('back')
+            return res.redirect(req.get('Referrer') || '/')
           }
         }
         req.flash('success', '登入成功')

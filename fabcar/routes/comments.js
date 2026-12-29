@@ -17,7 +17,7 @@ router.post('/', checkLogin, function (req, res, next) {
     }
   } catch (e) {
     req.flash('error', e.message)
-    return res.redirect('back')
+    return res.redirect(req.get('Referrer') || '/')
   }
 
   const comment = {
@@ -30,7 +30,7 @@ router.post('/', checkLogin, function (req, res, next) {
     .then(function () {
       req.flash('success', '留言成功')
       // 留言成功后跳转到上一页
-      res.redirect('back')
+      res.redirect(req.get('Referrer') || '/')
     })
     .catch(next)
 })
@@ -52,7 +52,7 @@ router.get('/:commentId/remove', checkLogin, function (req, res, next) {
         .then(function () {
           req.flash('success', '删除留言成功')
           // 删除成功后跳转到上一页
-          res.redirect('back')
+          res.redirect(req.get('Referrer') || '/')
         })
         .catch(next)
     })
